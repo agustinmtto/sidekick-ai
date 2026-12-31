@@ -1,6 +1,6 @@
-# Third-party notices
+# Atribución del ejemplo original
 
-Portions of Sidekick AI were adapted from the LangGraph Sidekick course example by Ed Donner (2025), distributed in [joanby/agents](https://github.com/joanby/agents). The original MIT copyright and permission notice is reproduced below.
+Sidekick AI adapta partes del ejemplo original de Sidekick con LangGraph de Ed Donner (2025). A continuación se conserva su aviso MIT original.
 
 ```text
 MIT License

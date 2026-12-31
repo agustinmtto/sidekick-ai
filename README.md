@@ -61,4 +61,4 @@ El Worker ejecuta las herramientas y el Evaluator contrasta el resultado con los
 
 ## Créditos
 
-Desarrollado por **Agustín Maretto** como proyecto personal de portafolio, a partir de un ejemplo de Sidekick de Ed Donner. Incluye mejoras propias en orquestación, evaluación acotada, herramientas, observabilidad y validación. [Aviso de terceros](THIRD_PARTY_NOTICES.md).
+Desarrollado por **Agustín Maretto** como proyecto personal de portafolio, a partir del ejemplo original de Sidekick de **Ed Donner**.
