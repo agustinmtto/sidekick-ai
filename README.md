@@ -2,63 +2,63 @@
 
 # Sidekick AI
 
-**A local research agent with a Worker-Evaluator architecture**
+**Un agente de investigación local con arquitectura Worker–Evaluator**
 
 Python · LangGraph · LangChain · OpenAI · Playwright · Gradio
 
-[Demo](#live-demo) · [Architecture](#architecture) · [What I learned](#what-i-learned)
+[Demo](#demo-en-acción) · [Arquitectura](#arquitectura) · [Qué aprendí](#qué-aprendí)
 
 </div>
 
-## Live demo
+## Demo en acción
 
-![A real Sidekick AI run showing tools and evaluation in the live activity panel](assets/sidekick-live-demo.gif)
+![Ejecución real de Sidekick AI con herramientas y evaluación en el panel de actividad](assets/sidekick-live-demo.gif)
 
-Recorded from the real Gradio interface: browser navigation, text extraction, file creation, read-back and an approved evaluation.
+Grabada desde la interfaz de Gradio durante una ejecución real: navegación, extracción de texto, creación y lectura de archivos, y evaluación aprobada.
 
-Sidekick takes a task and explicit success criteria, searches the web, interacts with a visible browser, manages scoped files, and evaluates its own work using tool evidence.
+Sidekick recibe una tarea y criterios de éxito, busca información en la web, interactúa con un navegador visible, trabaja con archivos de la sesión y verifica sus resultados a partir de la evidencia de sus herramientas.
 
-## Objective
+## Objetivo
 
-Explore how to build an agent whose execution is observable, bounded and verifiable. This personal portfolio project focuses on the design decisions behind agent orchestration, feedback loops, practical tool integrations and failure handling.
+Explorar cómo construir un agente de IA cuya ejecución sea observable, acotada y verificable. El proyecto reúne decisiones de diseño sobre orquestación, ciclos de retroalimentación, integración de herramientas y manejo de errores.
 
-## Architecture
+## Arquitectura
 
 ```mermaid
 flowchart LR
-    U[Task + criteria] --> W[Worker]
-    W -->|Tool call| T[Search / browser / files]
-    T -->|Evidence| W
-    W -->|Draft| E[Evaluator]
-    E -->|Revise| W
-    E -->|Approved / needs input / limit| F([Result])
-    T -->|Access denied| F
-    W -->|Execution limit| F
+    U[Tarea + criterios] --> W[Worker]
+    W -->|Llamada| T[Búsqueda / navegador / archivos]
+    T -->|Evidencia| W
+    W -->|Respuesta| E[Evaluator]
+    E -->|Corrección| W
+    E -->|Aprobado / requiere datos / límite| F([Resultado])
+    T -->|Acceso denegado| F
+    W -->|Límite de ejecución| F
     W -.- M[(MemorySaver)]
     E -.- M
 ```
 
-The Worker executes tools; the Evaluator checks the proposed result against the user's criteria and actual tool messages. The graph separates execution, evaluation and termination, with bounded retries and in-memory conversational checkpoints.
+El Worker ejecuta las herramientas y el Evaluator contrasta el resultado con los criterios de éxito y la evidencia de la ejecución. El grafo separa ambas responsabilidades, limita los reintentos y conserva el contexto de la conversación en memoria.
 
-## What I learned
+## Qué aprendí
 
-| Area | Implementation |
+| Área | Implementación |
 | --- | --- |
-| Agent orchestration | Stateful LangGraph workflow, conditional routing and structured model output |
-| Real tool integrations | Serper search, Playwright navigation and scoped file operations |
-| Evaluation | Evidence-aware review, explicit success criteria, feedback-driven revision and termination budgets |
-| Reliability | API failures, denied actions, session reset, tool errors and isolated file directories |
-| Observability | Live tool events and evaluator feedback in Gradio, plus per-run execution metrics |
-| Validation | Mock-model regression tests and real browser/search/file workflows with independently inspected outputs |
+| Orquestación de agentes | Flujos con estado en LangGraph, rutas condicionales y salidas estructuradas |
+| Herramientas reales | Búsquedas con Serper, navegación con Playwright y operaciones sobre archivos de sesión |
+| Evaluación | Criterios de éxito, revisión basada en evidencia, correcciones y límites de ejecución |
+| Manejo de errores | Fallos de APIs, accesos denegados, aislamiento de archivos y reinicio de sesiones |
+| Observabilidad | Actividad de las herramientas, feedback del evaluador en tiempo real y métricas por ejecución |
+| Validación | Pruebas automatizadas con modelos simulados y pruebas reales de las integraciones |
 
-## Scope and validation
+## Alcance y validación
 
-- **19 automated checks:** 18 passed; one Windows symlink check skipped due to host permissions.
-- A live research workflow completed 14 worker calls and three evaluations, including search, navigation, file creation and read-back.
-- The evaluator can make mistakes. Tests exposed an incorrect approval, which motivated stronger feedback instructions and deterministic access controls.
+- **19 comprobaciones automatizadas:** 18 aprobadas y una omitida por permisos de symlinks en Windows.
+- Una investigación real ejecutó 14 llamadas al Worker y tres evaluaciones, incluyendo búsquedas, navegación, creación y lectura de archivos.
+- Las pruebas detectaron una aprobación incorrecta del evaluador, que motivó mejoras en las instrucciones de revisión y controles deterministas de acceso.
 
-[Detailed test results](TEST_RESULTS.md) · [Run locally](SETUP.md)
+[Resultados detallados de las pruebas](TEST_RESULTS.md) · [Ejecutar localmente](SETUP.md)
 
-## Credits
+## Créditos
 
-Built by **Agustín Maretto** as a standalone portfolio project. Adapted from Ed Donner's LangGraph Sidekick course example, with independent work on orchestration, bounded evaluation, tool integration, live observability and validation. [Third-party notice](THIRD_PARTY_NOTICES.md).
+Desarrollado por **Agustín Maretto** como proyecto personal de portafolio, a partir de un ejemplo de Sidekick de Ed Donner. Incluye mejoras propias en orquestación, evaluación acotada, herramientas, observabilidad y validación. [Aviso de terceros](THIRD_PARTY_NOTICES.md).
