@@ -1,0 +1,29 @@
+[project]
+name = "sidekick-ai"
+version = "0.1.0"
+description = "Local Workerâ€“Evaluator agent built with LangGraph"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "langgraph==0.4.7",
+  "langgraph-prebuilt==0.2.2",
+  "langgraph-checkpoint==2.0.26",
+  "langgraph-sdk==0.1.70",
+  "langchain-core==0.3.63",
+  "huggingface-hub==0.32.2",
+  "fastapi==0.115.12",
+  "langchain==0.3.25",
+  "langchain-community==0.3.24",
+  "langchain-openai==0.3.18",
+  "gradio==5.31.0",
+  "httpx[socks]==0.28.1",
+  "playwright==1.52.0",
+  "python-dotenv==1.1.0",
+  "requests==2.32.3",
+  "wikipedia==1.4.0",
+  "pydantic==2.11.5",
+  "lxml>=5,<7",
+]
+
+[tool.uv]
+package = false

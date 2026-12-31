@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+sandbox/*
+!sandbox/.gitkeep
+*.db
+*.db-*
+*.sqlite*
+credentials.json
+token.json
+*.pem
+*.key
+logs/
