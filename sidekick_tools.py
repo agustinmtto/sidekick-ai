@@ -10,7 +10,7 @@ import requests
 from langchain_core.tools import tool
 from langchain_community.agent_toolkits import PlayWrightBrowserToolkit
 from langchain_community.utilities.wikipedia import WikipediaAPIWrapper
-from playwright.async_api import async_playwright
+from playwright.async_api import async_playwright, TimeoutError as PlaywrightTimeoutError
 
 
 class ToolInputError(ValueError):
@@ -112,9 +112,31 @@ async def playwright_tools():
                 raise RuntimeError("The page did not return a successful response.")
             return f"Opened {current.url}; HTTP {response.status}; title: {await current.title()}"
 
+        @tool
+        async def click_element(selector: str) -> str:
+            """Click a visible CSS element and report the actual page URL after the click."""
+            current = context.pages[-1] if context.pages else await context.new_page()
+            before = current.url
+            try:
+                await current.locator(selector).filter(visible=True).first.click(timeout=5000)
+                await current.wait_for_load_state("domcontentloaded")
+            except PlaywrightTimeoutError as exc:
+                raise ToolInputError("The element was not clickable or the page did not load.") from exc
+            current = context.pages[-1]
+            return f"Clicked visible element; previous URL: {before}; current URL: {current.url}"
+
+        @tool
+        async def extract_text() -> str:
+            """Read visible article text on the current webpage and include its actual source URL."""
+            current = context.pages[-1] if context.pages else await context.new_page()
+            main = current.locator("main").first
+            content = await (main if await main.count() else current.locator("body")).inner_text()
+            return f"Source: {current.url}\n{content[:12000]}"
+
         toolkit = PlayWrightBrowserToolkit.from_browser(async_browser=browser)
-        tools = [t for t in toolkit.get_tools() if t.name != "navigate_browser"]
-        return [navigate_browser, *tools], browser, playwright
+        tools = [t for t in toolkit.get_tools()
+                 if t.name not in {"navigate_browser", "click_element", "extract_text"}]
+        return [navigate_browser, click_element, extract_text, *tools], browser, playwright
     except BaseException:
         await playwright.stop()
         raise

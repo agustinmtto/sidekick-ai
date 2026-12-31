@@ -53,3 +53,23 @@ E10 source evidence was independently checked against the actual loaded Example 
 ## Limitations
 
 The evaluator can approve an incorrect response; E07 exposes this directly. The strengthened prompt correctly rejected the same contradiction on two repeat runs, but it still attempted unrelated sandbox writes. An access-boundary denial now stops the graph immediately and cannot trigger subsequent corrective tool calls. The implementation rejects unresolved tool errors even if the model approves, but text-only success criteria still depend on probabilistic evaluation. The browser host check blocks observed local destinations; DNS rebinding, redirects, browser-specific navigation and other network paths are not an OS-level security boundary. The sandbox is not filesystem virtualization. Local data and model checkpoints remain scoped to a process/session. There was no publication or production deployment.
+
+
+## Live activity panel
+
+- 18 automated checks: 17 passed, one symlink test skipped due to Windows permissions.
+- A real browser navigation task through the Gradio web interface showed the navigation start before the final response, the tool success, evaluator review and approval. Reset cleared the activity panel.
+
+
+## Extended research workflow
+
+- A user run reached the old 12-call worker limit after search, browsing and file creation; the pending read was canceled before evaluation.
+- The default worker budget was increased to 30 calls, configurable through MAX_WORKER_CALLS. MAX_EVALUATIONS remains 3 by default.
+- First retry: 18 worker calls, 3 evaluations, 79.891 seconds. File listing and read completed, but the final response was insufficient.
+- Subsequent retry after worker/evaluator prompt and browser extraction improvements: 14 worker calls, 3 evaluations, 72.437 seconds; evaluator approved. Search, navigation, link extraction, text extraction, file creation, listing and reading all succeeded. Independently verified the output file (1871 bytes). The generated report did not cover tool-using agents in a dedicated section, so the evaluator approval is not evidence of full topical coverage.
+- Browser fixture: visible button clicked successfully, text extracted with provenance, missing button returned an error rather than a successful tool result.
+- Added a transient correction instruction after rejected drafts and an automated regression for workflows exceeding 12 calls. 19 automated checks: 18 passed, 1 symlink check skipped due to host permissions.
+
+## Portfolio demo
+
+The animated README demo was captured from a live Gradio run: public browser navigation, extraction, file creation, listing/read-back and evaluator approval. It completed in 15.9 seconds with six worker calls and one evaluation.

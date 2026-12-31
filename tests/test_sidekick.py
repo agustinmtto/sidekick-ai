@@ -63,6 +63,39 @@ class GraphTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(state["evaluations"], 2)
         self.assertTrue(state["success_criteria_met"])
         self.assertIn("fixture evidence: found", app.evaluator_llm_with_output.inputs[0][-1].content)
+        self.assertIn("Evaluator feedback: revise", app.worker_llm_with_tools.inputs[2][-1].content)
+        self.assertEqual(len(app.current_tools(state["messages"])), 1)
+
+    async def test_live_progress_follows_graph_execution(self):
+        app = Sidekick()
+        app.tools = [lookup]
+        app.worker_llm_with_tools = Sequence([call(), AIMessage(content="draft"), AIMessage(content="corrected")])
+        app.evaluator_llm_with_output = Sequence([evaluation(), evaluation(True, feedback="approved")])
+        events = []
+        await app.build_graph()
+        await app.run_superstep("test", "corrected", [], progress=events.append)
+        self.assertEqual([event["stage"] for event in events],
+                         ["working", "tool", "success", "working", "working",
+                          "evaluating", "retry", "working", "working", "evaluating",
+                          "approved", "approved"])
+        self.assertIn("lookup", events[1]["title"])
+        self.assertIn("corrected", events[5]["detail"])
+        self.assertEqual(events[6]["detail"], "revise")
+        self.assertIsNone(app._progress)
+
+    async def test_long_tool_workflow_fits_configured_worker_budget(self):
+        with patch.dict(os.environ, {"MAX_WORKER_CALLS": "30", "MAX_EVALUATIONS": "3"}):
+            app = Sidekick()
+        app.tools = [lookup]
+        app.worker_llm_with_tools = Sequence(
+            [call(f"tool-{index}") for index in range(13)] + [AIMessage(content="verified")]
+        )
+        app.evaluator_llm_with_output = Sequence([evaluation(True)])
+        await app.build_graph()
+        await app.run_superstep("long workflow", "verified", [])
+        self.assertEqual(app.last_run["status"], "approved")
+        self.assertEqual(app.last_run["worker_calls"], 14)
+        self.assertEqual(len(app.last_run["tools"]), 13)
 
     async def test_evaluation_limit(self):
         app = Sidekick(max_evaluations=2)

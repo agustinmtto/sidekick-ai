@@ -41,7 +41,7 @@ def main():
 
         def task(case, prompt, criteria, session=client, keep=True):
             nonlocal history
-            history, _ = session.predict(prompt, criteria, history if keep else [], False,
+            history, _, _ = session.predict(prompt, criteria, history if keep else [], False,
                                          api_name="/process_message")
             print(case, json.dumps([entry["content"] for entry in history[-2:]]), flush=True)
 
